@@ -8,7 +8,7 @@ import { reviews, REVIEW_TOTAL, REVIEW_ASOF, REVIEW_KEYWORDS, LAWTALK_PROFILE } 
 import { pageMeta, graph, breadcrumbLd, webPageLd, IDS } from "@/lib/seo";
 import { absUrl } from "@/lib/site";
 
-const DESC = `유연 변호사·변리사(법무법인 리브로)의 로톡 유료 전화상담 의뢰인 후기 ${REVIEW_TOTAL}건 중 공개 후기를 원문 그대로 옮겼습니다. 계약일반·매매, 대여금·채권추심, 지식재산권, 상속 분야.`;
+const DESC = `유연 변호사·변리사(법무법인 리브로)의 로톡 유료 전화상담 의뢰인 후기 ${REVIEW_TOTAL}건 중 공개 후기를 원문 그대로 옮겼습니다. 지식재산권, IT·개인정보, 의료·식품의약, 계약일반·매매, 기업법무 등 분야.`;
 
 export const metadata: Metadata = pageMeta({ title: "의뢰인 후기", description: DESC, path: "/reviews" });
 
