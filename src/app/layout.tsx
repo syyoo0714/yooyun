@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import "./globals.css";
 import SiteChrome from "@/components/SiteChrome";
 import JsonLd from "@/components/JsonLd";
@@ -71,6 +72,11 @@ export default function RootLayout({
         <SiteChrome>{children}</SiteChrome>
         <Analytics />
         <ClickTracker />
+        {/* Google Ads 전환 태그(계정 516-229-4494). 전환 = 진단 완료(Diagnosis.tsx)·전화 클릭(ClickTracker.tsx) */}
+        <Script src="https://www.googletagmanager.com/gtag/js?id=AW-16639603063" strategy="afterInteractive" />
+        <Script id="gtag-init" strategy="afterInteractive">
+          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config','AW-16639603063');`}
+        </Script>
       </body>
     </html>
   );

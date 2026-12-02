@@ -195,7 +195,11 @@ export default function Diagnosis({ cards }: { cards: Card[] }) {
   const q = qs[Math.min(i, qs.length - 1)];
   const next = () => {
     if (i + 1 >= qs.length) {
-      if (!deep) { track("기본완료"); setStage("gate"); }
+      if (!deep) {
+        track("기본완료");
+        (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.("event", "conversion", { send_to: "AW-16639603063/gtDHCKSQ18MdEPfisP49" });
+        setStage("gate");
+      }
       else { track("추가완료"); setStage("text"); }
     } else setI(i + 1);
     window.scrollTo(0, 0);

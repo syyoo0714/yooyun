@@ -22,11 +22,15 @@ export default function ClickTracker() {
   useEffect(() => {
     const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if (!url || !key) return;
 
     function onClick(e: MouseEvent) {
       const a = (e.target as HTMLElement | null)?.closest?.("a");
       const href = a?.getAttribute("href") || "";
+      // Google Ads 전환: 전화 클릭
+      if (href.startsWith("tel:")) {
+        (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.("event", "conversion", { send_to: "AW-16639603063/Pvq6CKeQ18MdEPfisP49" });
+      }
+      if (!url || !key) return;
       let target = label(href);
       if (!target && /^https?:\/\//.test(href) && !href.includes(location.hostname)) target = "기타외부";
       if (!target) return;
