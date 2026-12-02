@@ -18,6 +18,14 @@ export type PressItem = {
 
 export const PRESS: PressItem[] = [
   {
+    title: "핵심 인력 경쟁사 이직, 경업금지약정과 전직금지가처분으로 대응하는 방법",
+    outlet: "대한경제",
+    date: "2026-12-02",
+    url: "https://www.dnews.co.kr/uhtml/view.jsp?idxno=202612011356179550473",
+    dek: "“전직금지가처분은 퇴직일부터 시간이 흐르는 절차인 만큼 이직 사실을 안 즉시 약정서와 담당 업무 자료부터 확보해야 한다”",
+    kind: "기고",
+  },
+  {
     title: "퇴사 후 경쟁사 이직, 전직금지·경업금지약정 있어도 무조건 막히지 않는다",
     outlet: "로리더",
     date: "2026-11-25",
