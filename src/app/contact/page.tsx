@@ -61,7 +61,7 @@ export default async function ContactPage() {
                 <div className="row">
                   <dt className="period">전화 · 팩스</dt>
                   <dd className="body">
-                    <strong className="mono">{c.tel}</strong>
+                    <a className="mono" href={`tel:${c.tel.replace(/-/g, "")}`}><strong>{c.tel}</strong></a>
                     <span className="mono">FAX {c.fax}</span>
                   </dd>
                 </div>

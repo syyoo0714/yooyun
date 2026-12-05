@@ -22,7 +22,7 @@ export default function Footer() {
             <h4>Contact</h4>
             <ul>
               <li>{c.address}</li>
-              <li className="mono">TEL {c.tel} · FAX {c.fax}</li>
+              <li className="mono">TEL <a href={`tel:${c.tel.replace(/-/g, "")}`}>{c.tel}</a> · FAX {c.fax}</li>
               <li>
                 <a href={`mailto:${c.email}`}>{c.email}</a>
               </li>

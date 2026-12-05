@@ -286,7 +286,7 @@ export default async function HomePage() {
               <div className="row">
                 <dt className="period">전화</dt>
                 <dd className="body">
-                  <strong className="mono">{profile.contact.tel}</strong>
+                  <a className="mono" href={`tel:${profile.contact.tel.replace(/-/g, "")}`}><strong>{profile.contact.tel}</strong></a>
                   <span className="mono">FAX {profile.contact.fax}</span>
                 </dd>
               </div>
