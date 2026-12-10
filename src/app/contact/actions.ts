@@ -2,6 +2,8 @@
 
 import { createClient } from "@/lib/supabase/server";
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export type InquiryState = { ok: boolean; message: string } | null;
 
 /**
@@ -20,6 +22,8 @@ export async function submitInquiry(
   const category = String(formData.get("category") ?? "").trim();
   const message = String(formData.get("message") ?? "").trim();
   const diag = String(formData.get("diag") ?? "").trim().slice(0, 6000);
+  const did = String(formData.get("diagnosis_id") ?? "").trim();
+  const diagnosis_id = UUID.test(did) ? did : null;
   const agree = formData.get("agree") === "on";
 
   if (!name || !contact || !message) {
@@ -44,7 +48,7 @@ export async function submitInquiry(
     const supabase = await createClient();
     const { error } = await supabase
       .from("inquiries")
-      .insert({ name, contact, category: category || null, message: diag ? `${message}
+      .insert({ name, contact, diagnosis_id, category: category || null, message: diag ? `${message}
 
 [같은 브라우저의 경업금지 진단 결과]
 ${diag}` : message });

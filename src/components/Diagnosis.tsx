@@ -86,6 +86,33 @@ function track(ev: string) {
     body: JSON.stringify({ kind: "click", path: "/diagnosis/", target: `진단|${ev}`.slice(0, 300), visitor: vid(), device }),
   }).catch(() => undefined);
 }
+// 261210 진단 결과 전용 표(diagnosis_results)에 1회 1행으로 쌓는다. 유입 경로는 이 탭에서 처음 들어온 때 값을 쓴다.
+function src() {
+  try {
+    const o = sessionStorage.getItem("dx_src");
+    if (o) return JSON.parse(o);
+  } catch { /* 저장 불가 */ }
+  const sp = new URLSearchParams(location.search);
+  let refHost: string | null = null;
+  try { const h = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : ""; if (h && h !== location.hostname.replace(/^www\./, "")) refHost = h; } catch { /* 무시 */ }
+  const v = { ref_host: refHost, utm_source: sp.get("utm_source"), utm_medium: sp.get("utm_medium"), utm_campaign: sp.get("utm_campaign"), gclid: sp.has("gclid") || sp.has("gbraid") || sp.has("wbraid") };
+  try { sessionStorage.setItem("dx_src", JSON.stringify(v)); } catch { /* 저장 불가 */ }
+  return v;
+}
+function saveResult(row: Record<string, unknown>) {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return;
+  const device = /iPad|Tablet/i.test(navigator.userAgent) ? "tablet" : /Mobi|Android|iPhone/i.test(navigator.userAgent) ? "mobile" : "desktop";
+  const cut = (x: unknown, n: number) => (typeof x === "string" ? x.slice(0, n) : x);
+  const sr = src();
+  fetch(`${url}/rest/v1/diagnosis_results`, {
+    method: "POST",
+    keepalive: true,
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({ ...row, visitor: vid(), device, ref_host: cut(sr.ref_host, 120), utm_source: cut(sr.utm_source, 60), utm_medium: cut(sr.utm_medium, 60), utm_campaign: cut(sr.utm_campaign, 100), gclid: !!sr.gclid }),
+  }).catch(() => undefined);
+}
 const enc = (o: unknown) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const dec = (sx: string) => JSON.parse(decodeURIComponent(escape(atob(sx.replace(/-/g, "+").replace(/_/g, "/")))));
 
@@ -188,6 +215,7 @@ export default function Diagnosis({ cards }: { cards: Card[] }) {
   const [clause, setClause] = useState("");
   const [dest, setDest] = useState("");
   const [toast, setToast] = useState("");
+  const [did, setDid] = useState("");
   const [state, action, pending] = useActionState<DiagState, FormData>(submitDiagnosis, null);
 
   const qs = [...QS_CORE, ...(deep ? QS_EXTRA : [])].filter((q) => !q.show || q.show(a));
@@ -216,7 +244,7 @@ export default function Diagnosis({ cards }: { cards: Card[] }) {
     } catch { /* 잘못된 링크는 무시 */ }
   }, []);
   // 261120 진입 기록 — 화면 스크립트가 실제로 돈 브라우저만 남는다(링크 미리보기 봇은 빠진다).
-  useEffect(() => { track("진입"); }, []);
+  useEffect(() => { src(); track("진입"); }, []);
   useEffect(() => { if (state?.ok) track("상담신청"); }, [state]);
   // 261210 결과 기록 — 지수·구간·답(전 문항 고정 순서의 보기 번호, 복수는 +, 미응답 -). 직접 적는 칸(조항 원문·이직처)은 남기지 않는다.
   useEffect(() => {
@@ -230,6 +258,16 @@ export default function Diagnosis({ cards }: { cards: Card[] }) {
       return arr.map((x) => qq.o.findIndex((o) => o[1] === x)).join("+");
     }).join(".");
     track(`${deep ? "결과|정밀" : "결과|기본"}|지수 ${ix}|${band(ix).name}|답 ${codes}`);
+    if (location.hash.includes("r=")) return; // 공유 링크 열람은 새 진단이 아니다
+    const id = crypto.randomUUID();
+    setDid(id);
+    const asked = [...QS_CORE, ...QS_EXTRA].filter((qq) => qq.k in a);
+    saveResult({
+      id, mode: deep ? "정밀" : "기본", ix, band: band(ix).name.slice(0, 40),
+      answers: Object.fromEntries(asked.map((qq) => [qq.k, a[qq.k]])),
+      labels: Object.fromEntries(asked.map((qq) => [qq.k, label(qq, a[qq.k])])),
+      clause: clause.trim().slice(0, 3000) || null, dest: dest.trim().slice(0, 1000) || null,
+    });
   }, [stage, deep]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const choose = (v: Val) => {
@@ -284,8 +322,8 @@ export default function Diagnosis({ cards }: { cards: Card[] }) {
   // 261210 진단 결과 전문을 이 브라우저에 보관 — 상담 문의 폼(InquiryForm)이 신청 때 함께 보낸다.
   useEffect(() => {
     if (!res) return;
-    try { localStorage.setItem("dx_last", JSON.stringify({ t: Date.now(), s: res.summary })); } catch { /* 저장 불가 */ }
-  }, [res]);
+    try { localStorage.setItem("dx_last", JSON.stringify({ t: Date.now(), s: res.summary, id: did })); } catch { /* 저장 불가 */ }
+  }, [res, did]);
 
   if (stage === "intro")
     return (
@@ -297,7 +335,7 @@ export default function Diagnosis({ cards }: { cards: Card[] }) {
         </div>
         <button className="btn btn-primary" onClick={() => { track("시작"); setStage("quiz"); setI(0); }}>내 약정 점수 확인하기</button>
         <Disclaimer diag="short" />
-        <p className={s.who}>유연 변호사·변리사가 전직금지·경업금지 판결을 직접 분류해 진단 기준을 만들었습니다. 입력하신 내용은 상담을 신청하시기 전까지 저장되지 않습니다.</p>
+        <p className={s.who}>유연 변호사·변리사가 전직금지·경업금지 판결을 직접 분류해 진단 기준을 만들었습니다. 입력하신 진단 내용은 진단 기준 개선과 통계 분석에 쓰이며, 1년 뒤에는 개인을 알아볼 수 없는 통계로만 남기고 원본은 삭제합니다.</p>
       </div>
     );
 
@@ -472,12 +510,13 @@ export default function Diagnosis({ cards }: { cards: Card[] }) {
         <p>붙여 넣으신 약정 조항과 진단 결과를 유연 변호사가 직접 보고 연락드립니다. 처음부터 다시 설명하실 필요가 없습니다.</p>
         <form action={action}>
           <input type="hidden" name="summary" value={R.summary} />
+          <input type="hidden" name="diagnosis_id" value={did} />
           <div className={s.row2}>
             <input className="input" name="name" placeholder="성함" maxLength={60} required />
             <input className="input" name="contact" placeholder="연락처(전화 또는 이메일)" maxLength={120} required />
           </div>
           <textarea className={s.ta} name="memo" placeholder="이직 예정 시기, 궁금한 점(선택)" maxLength={2000} />
-          <label className={s.agree}><input type="checkbox" name="agree" /> 상담 회신을 위한 개인정보(성함·연락처·진단 내용) 수집·이용에 동의합니다.</label>
+          <label className={s.agree}><input type="checkbox" name="agree" /> 상담 회신과 상담 서비스 개선·통계 분석을 위한 개인정보(성함·연락처·진단 내용) 수집·이용에 동의합니다. 보유기간은 1년이며, 그 뒤에는 개인을 알아볼 수 없는 통계로만 남기고 원본은 삭제합니다.</label>
           <p className={s.agree}>변호사 상담에는 소정의 상담료가 발생합니다.</p>
           <button className="btn btn-primary" disabled={pending}>{pending ? "접수 중…" : "내 약정서 변호사에게 보이기"}</button>
           <a className="btn btn-ghost" href="tel:025329824" style={{ marginLeft: 8 }}>전화 상담 02-532-9824</a>

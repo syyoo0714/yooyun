@@ -22,16 +22,18 @@ export default function InquiryForm() {
   );
   // 261210 같은 브라우저에서 30일 안에 한 경업금지 진단 결과가 있으면 신청에 함께 보낸다.
   const [diag, setDiag] = useState("");
+  const [did, setDid] = useState("");
   useEffect(() => {
     try {
-      const o = JSON.parse(localStorage.getItem("dx_last") || "null") as { t: number; s: string } | null;
-      if (o && Date.now() - o.t < 30 * 86400000) setDiag(o.s);
+      const o = JSON.parse(localStorage.getItem("dx_last") || "null") as { t: number; s: string; id?: string } | null;
+      if (o && Date.now() - o.t < 30 * 86400000) { setDiag(o.s); setDid(o.id || ""); }
     } catch { /* 저장 불가 */ }
   }, []);
 
   return (
     <form action={action}>
       <input type="hidden" name="diag" value={diag} />
+      <input type="hidden" name="diagnosis_id" value={did} />
       <label className="field">
         <span>성함 *</span>
         <input className="input" name="name" required maxLength={60} autoComplete="name" />
@@ -68,8 +70,9 @@ export default function InquiryForm() {
       <label className="field" style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
         <input type="checkbox" name="agree" style={{ marginTop: 6, width: "auto" }} />
         <span style={{ marginBottom: 0 }}>
-          상담 회신을 위한 개인정보(성함·연락처·문의 내용, 진단을 하신 경우 진단 결과) 수집·이용에 동의합니다. 수집한
-          정보는 상담 회신 목적에만 쓰고 목적 달성 후 지체 없이 파기합니다.
+          상담 회신과 상담 서비스 개선·통계 분석을 위한 개인정보(성함·연락처·문의 내용, 진단을 하신 경우
+          진단 결과) 수집·이용에 동의합니다. 보유기간은 1년이며, 그 뒤에는 개인을 알아볼 수 없는 통계로만
+          남기고 원본은 삭제합니다.
         </span>
       </label>
 

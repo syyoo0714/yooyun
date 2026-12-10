@@ -2,6 +2,8 @@
 
 import { createClient } from "@/lib/supabase/server";
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export type DiagState = { ok: boolean; message: string } | null;
 
 /**
@@ -13,6 +15,8 @@ export async function submitDiagnosis(_prev: DiagState, formData: FormData): Pro
   const contact = String(formData.get("contact") ?? "").trim();
   const memo = String(formData.get("memo") ?? "").trim();
   const summary = String(formData.get("summary") ?? "").trim();
+  const did = String(formData.get("diagnosis_id") ?? "").trim();
+  const diagnosis_id = UUID.test(did) ? did : null;
   const agree = formData.get("agree") === "on";
 
   if (!name || !contact) return { ok: false, message: "성함과 연락처를 적어 주십시오." };
@@ -30,7 +34,7 @@ export async function submitDiagnosis(_prev: DiagState, formData: FormData): Pro
     const supabase = await createClient();
     const { error } = await supabase
       .from("inquiries")
-      .insert({ name, contact, category: "경업금지 진단", message });
+      .insert({ name, contact, diagnosis_id, category: "경업금지 진단", message });
     if (error) throw error;
   } catch {
     return { ok: false, message: "접수 중 문제가 발생했습니다. 02-532-9824 로 연락해 주십시오." };
