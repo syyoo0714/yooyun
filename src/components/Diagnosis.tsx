@@ -281,6 +281,11 @@ export default function Diagnosis({ cards }: { cards: Card[] }) {
       .join(" · ");
     return { ix, bn, bs, bd, up, dn, top, summary, brief, sides };
   }, [stage, a, cards, clause, dest, qs]);
+  // 261210 진단 결과 전문을 이 브라우저에 보관 — 상담 문의 폼(InquiryForm)이 신청 때 함께 보낸다.
+  useEffect(() => {
+    if (!res) return;
+    try { localStorage.setItem("dx_last", JSON.stringify({ t: Date.now(), s: res.summary })); } catch { /* 저장 불가 */ }
+  }, [res]);
 
   if (stage === "intro")
     return (
@@ -343,7 +348,12 @@ export default function Diagnosis({ cards }: { cards: Card[] }) {
         <textarea className={s.ta} value={dest} onChange={(e) => setDest(e.target.value)} maxLength={1000} placeholder="예: 같은 업계 중견기업, 해외영업 팀장으로 이직 예정" />
         <div className={s.nav}>
           <button className={s.back} onClick={() => { setStage("quiz"); setI(qs.length - 1); }}>← 이전</button>
-          <button className="btn btn-primary" onClick={() => { setStage("result"); window.scrollTo(0, 0); }}>결과 보기</button>
+          <button className="btn btn-primary" onClick={() => {
+            // 261210 직접 적은 조항 원문·이직처도 기록(280자씩 나눠 누적)
+            const put = (tag: string, t: string) => { const x = t.trim(); for (let p = 0; p < x.length; p += 280) track(`${tag}|${Math.floor(p / 280) + 1}|${x.slice(p, p + 280)}`); };
+            put("입력|조항", clause); put("입력|이직처", dest);
+            setStage("result"); window.scrollTo(0, 0);
+          }}>결과 보기</button>
         </div>
       </div>
     );
@@ -468,6 +478,7 @@ export default function Diagnosis({ cards }: { cards: Card[] }) {
           </div>
           <textarea className={s.ta} name="memo" placeholder="이직 예정 시기, 궁금한 점(선택)" maxLength={2000} />
           <label className={s.agree}><input type="checkbox" name="agree" /> 상담 회신을 위한 개인정보(성함·연락처·진단 내용) 수집·이용에 동의합니다.</label>
+          <p className={s.agree}>변호사 상담에는 소정의 상담료가 발생합니다.</p>
           <button className="btn btn-primary" disabled={pending}>{pending ? "접수 중…" : "내 약정서 변호사에게 보이기"}</button>
           <a className="btn btn-ghost" href="tel:025329824" style={{ marginLeft: 8 }}>전화 상담 02-532-9824</a>
           {state && <p className={s.msg}>{state.message}</p>}

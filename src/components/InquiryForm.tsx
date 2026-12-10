@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { submitInquiry, type InquiryState } from "@/app/contact/actions";
 
 const CATEGORIES = [
@@ -20,9 +20,18 @@ export default function InquiryForm() {
     submitInquiry,
     null
   );
+  // 261210 같은 브라우저에서 30일 안에 한 경업금지 진단 결과가 있으면 신청에 함께 보낸다.
+  const [diag, setDiag] = useState("");
+  useEffect(() => {
+    try {
+      const o = JSON.parse(localStorage.getItem("dx_last") || "null") as { t: number; s: string } | null;
+      if (o && Date.now() - o.t < 30 * 86400000) setDiag(o.s);
+    } catch { /* 저장 불가 */ }
+  }, []);
 
   return (
     <form action={action}>
+      <input type="hidden" name="diag" value={diag} />
       <label className="field">
         <span>성함 *</span>
         <input className="input" name="name" required maxLength={60} autoComplete="name" />
@@ -59,10 +68,12 @@ export default function InquiryForm() {
       <label className="field" style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
         <input type="checkbox" name="agree" style={{ marginTop: 6, width: "auto" }} />
         <span style={{ marginBottom: 0 }}>
-          상담 회신을 위한 개인정보(성함·연락처·문의 내용) 수집·이용에 동의합니다. 수집한
+          상담 회신을 위한 개인정보(성함·연락처·문의 내용, 진단을 하신 경우 진단 결과) 수집·이용에 동의합니다. 수집한
           정보는 상담 회신 목적에만 쓰고 목적 달성 후 지체 없이 파기합니다.
         </span>
       </label>
+
+      <p style={{ fontSize: "var(--text-sm)", margin: "0 0 12px" }}>변호사 상담에는 소정의 상담료가 발생합니다.</p>
 
       <button type="submit" className="btn btn-accent" disabled={pending}>
         {pending ? "접수 중…" : "문의 보내기"}

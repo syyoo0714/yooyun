@@ -19,6 +19,7 @@ export async function submitInquiry(
   const contact = String(formData.get("contact") ?? "").trim();
   const category = String(formData.get("category") ?? "").trim();
   const message = String(formData.get("message") ?? "").trim();
+  const diag = String(formData.get("diag") ?? "").trim().slice(0, 6000);
   const agree = formData.get("agree") === "on";
 
   if (!name || !contact || !message) {
@@ -43,7 +44,10 @@ export async function submitInquiry(
     const supabase = await createClient();
     const { error } = await supabase
       .from("inquiries")
-      .insert({ name, contact, category: category || null, message });
+      .insert({ name, contact, category: category || null, message: diag ? `${message}
+
+[같은 브라우저의 경업금지 진단 결과]
+${diag}` : message });
     if (error) throw error;
   } catch {
     return {
