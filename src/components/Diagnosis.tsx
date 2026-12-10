@@ -335,7 +335,8 @@ export default function Diagnosis({ cards }: { cards: Card[] }) {
         </div>
         <button className="btn btn-primary" onClick={() => { track("시작"); setStage("quiz"); setI(0); }}>내 약정 점수 확인하기</button>
         <Disclaimer diag="short" />
-        <p className={s.who}>유연 변호사·변리사가 전직금지·경업금지 판결을 직접 분류해 진단 기준을 만들었습니다. 입력하신 진단 내용은 진단 기준 개선과 통계 분석에 쓰이며, 1년 뒤에는 개인을 알아볼 수 없는 통계로만 남기고 원본은 삭제합니다.</p>
+        <p className={s.who}>유연 변호사·변리사가 전직금지·경업금지 판결을 직접 분류해 진단 기준을 만들었습니다.</p>
+        <p className={s.fine}>입력하신 진단 내용은 진단 기준 개선과 통계 분석에 쓰이며, 1년 뒤에는 개인을 알아볼 수 없는 통계로만 남기고 원본은 삭제합니다.</p>
       </div>
     );
 
@@ -516,11 +517,12 @@ export default function Diagnosis({ cards }: { cards: Card[] }) {
             <input className="input" name="contact" placeholder="연락처(전화 또는 이메일)" maxLength={120} required />
           </div>
           <textarea className={s.ta} name="memo" placeholder="이직 예정 시기, 궁금한 점(선택)" maxLength={2000} />
-          <label className={s.agree}><input type="checkbox" name="agree" /> 상담 회신과 상담 서비스 개선·통계 분석을 위한 개인정보(성함·연락처·진단 내용) 수집·이용에 동의합니다. 보유기간은 1년이며, 그 뒤에는 개인을 알아볼 수 없는 통계로만 남기고 원본은 삭제합니다.</label>
+          <label className={s.agree}><input type="checkbox" name="agree" /> 상담 회신과 상담 서비스 개선·통계 분석을 위한 개인정보(성함·연락처·진단 내용) 수집·이용에 동의합니다.</label>
           <p className={s.agree}>변호사 상담에는 소정의 상담료가 발생합니다.</p>
           <button className="btn btn-primary" disabled={pending}>{pending ? "접수 중…" : "내 약정서 변호사에게 보이기"}</button>
           <a className="btn btn-ghost" href="tel:025329824" style={{ marginLeft: 8 }}>전화 상담 02-532-9824</a>
           {state && <p className={s.msg}>{state.message}</p>}
+          <p className={s.fine}>보유기간은 1년이며, 그 뒤에는 개인을 알아볼 수 없는 통계로만 남기고 원본은 삭제합니다.</p>
         </form>
       </div>
 

@@ -71,8 +71,7 @@ export default function InquiryForm() {
         <input type="checkbox" name="agree" style={{ marginTop: 6, width: "auto" }} />
         <span style={{ marginBottom: 0 }}>
           상담 회신과 상담 서비스 개선·통계 분석을 위한 개인정보(성함·연락처·문의 내용, 진단을 하신 경우
-          진단 결과) 수집·이용에 동의합니다. 보유기간은 1년이며, 그 뒤에는 개인을 알아볼 수 없는 통계로만
-          남기고 원본은 삭제합니다.
+          진단 결과) 수집·이용에 동의합니다.
         </span>
       </label>
 
@@ -94,6 +93,10 @@ export default function InquiryForm() {
           {state.message}
         </p>
       )}
+
+      <p style={{ marginTop: 20, fontSize: "var(--text-xs)", color: "var(--muted)", lineHeight: 1.6 }}>
+        보유기간은 1년이며, 그 뒤에는 개인을 알아볼 수 없는 통계로만 남기고 원본은 삭제합니다.
+      </p>
     </form>
   );
 }
