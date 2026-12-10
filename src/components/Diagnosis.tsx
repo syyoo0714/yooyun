@@ -218,10 +218,22 @@ export default function Diagnosis({ cards }: { cards: Card[] }) {
   // 261120 진입 기록 — 화면 스크립트가 실제로 돈 브라우저만 남는다(링크 미리보기 봇은 빠진다).
   useEffect(() => { track("진입"); }, []);
   useEffect(() => { if (state?.ok) track("상담신청"); }, [state]);
-  useEffect(() => { if (stage === "result") track(deep ? "결과|정밀" : "결과|기본"); }, [stage, deep]);
+  // 261210 결과 기록 — 지수·구간·답(전 문항 고정 순서의 보기 번호, 복수는 +, 미응답 -). 직접 적는 칸(조항 원문·이직처)은 남기지 않는다.
+  useEffect(() => {
+    if (stage !== "result") return;
+    const [sc] = score(a);
+    const ix = pctl(sc);
+    const codes = [...QS_CORE, ...QS_EXTRA].map((qq) => {
+      if (!(qq.k in a)) return "-";
+      const v = a[qq.k];
+      const arr = Array.isArray(v) ? v : [v];
+      return arr.map((x) => qq.o.findIndex((o) => o[1] === x)).join("+");
+    }).join(".");
+    track(`${deep ? "결과|정밀" : "결과|기본"}|지수 ${ix}|${band(ix).name}|답 ${codes}`);
+  }, [stage, deep]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const choose = (v: Val) => {
-    if (!(q.k in a)) track(`문항|${q.k}`);
+    if (!(q.k in a)) track(`문항|${q.k}|${label(q, v)}`);
     if (!q.multi) { setA({ ...a, [q.k]: v }); setTimeout(next, 120); return; }
     const cur = (Array.isArray(a[q.k]) ? a[q.k] : []) as Val[];
     let nv: Val[];
