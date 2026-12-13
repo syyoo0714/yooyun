@@ -14,7 +14,7 @@ export default function Disclaimer({
 }) {
   if (diag === "short" || diag === "index")
     return (
-      <p className="disclaimer" style={{ fontSize: 13, lineHeight: 1.7 }}>
+      <p className="disclaimer" style={{ fontSize: "var(--text-xs)", lineHeight: 1.7 }}>
         {diag === "short" ? DIAG_SHORT : DIAG_INDEX}
       </p>
     );

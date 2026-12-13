@@ -15,16 +15,28 @@ export const metadata: Metadata = pageMeta({ title: "기업법 노트", descript
 
 const ORDER: SeriesKey[] = ["corporate", "essay", "ipfinance"];
 
+/** 주제 탭 — 제목·태그에 낱말이 들어 있으면 그 주제로 센다(한 글이 여러 주제에 걸릴 수 있다). */
+const TOPICS: { key: string; label: string; words: string[] }[] = [
+  { key: "noncompete", label: "전직금지 · 경업금지", words: ["전직금지", "경업금지"] },
+  { key: "secret", label: "영업비밀 · 기술유출", words: ["영업비밀", "기술유출", "산업기술"] },
+  { key: "patent", label: "특허", words: ["특허", "청구항", "직무발명"] },
+  { key: "design", label: "디자인 · 상표 · 저작권", words: ["디자인", "상표", "저작권"] },
+];
+const hit = (n: { title: string; tags: string[] }, words: string[]) =>
+  words.some((w) => n.title.includes(w) || n.tags.some((t) => t.includes(w)));
+
 export default async function NotesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ series?: string }>;
+  searchParams: Promise<{ series?: string; topic?: string }>;
 }) {
-  const { series } = await searchParams;
+  const { series, topic } = await searchParams;
   const all = await getNotes();
 
   const active = ORDER.includes(series as SeriesKey) ? (series as SeriesKey) : null;
-  const notes = active ? all.filter((n) => n.seriesKey === active) : all;
+  const topicOn = TOPICS.find((t) => t.key === topic) ?? null;
+  const bySeries = active ? all.filter((n) => n.seriesKey === active) : all;
+  const notes = topicOn ? bySeries.filter((n) => hit(n, topicOn.words)) : bySeries;
 
   const counts = ORDER.map((k) => ({
     key: k,
@@ -63,6 +75,20 @@ export default async function NotesPage({
                 className={`chip${active === c.key ? " chip-accent" : ""}`}
               >
                 {c.label} · {c.n}
+              </Link>
+            ))}
+          </nav>
+          <nav
+            aria-label="주제"
+            style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: -20, marginBottom: 32 }}
+          >
+            {TOPICS.map((t) => (
+              <Link
+                key={t.key}
+                href={topicOn?.key === t.key ? "/notes" : `/notes?topic=${t.key}`}
+                className={`chip${topicOn?.key === t.key ? " chip-accent" : ""}`}
+              >
+                {t.label} · {all.filter((n) => hit(n, t.words)).length}
               </Link>
             ))}
           </nav>

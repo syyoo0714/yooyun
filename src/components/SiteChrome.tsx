@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import Header from "./Header";
 import Footer from "./Footer";
 import BackToTop from "./BackToTop";
+import MobileCta from "./MobileCta";
 
 /**
  * 공개 페이지에는 Header/Footer를 씌우고 관리자(/admin)에는 씌우지 않는다.
@@ -20,6 +21,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
       <main id="main" style={{ flex: 1 }}>{children}</main>
       <Footer />
       <BackToTop />
+      <MobileCta />
     </>
   );
 }

@@ -106,6 +106,23 @@ export default async function HomePage() {
               ))}
             </div>
           </div>
+          <div className="ways">
+            <div className="way">
+              <span className="folio">읽는다</span>
+              <h3>엔지니어의 눈으로 기술을 읽습니다</h3>
+              <p>서울대 전기공학부에서 기술을 배웠습니다. 도면·명세서·소스코드를 직접 해독합니다.</p>
+            </div>
+            <div className="way">
+              <span className="folio">세운다</span>
+              <h3>변리사의 손으로 권리를 세웁니다</h3>
+              <p>변리사로 7년간 반도체 설계 핵심기술의 국내·해외 특허를 200건 이상 출원했습니다.</p>
+            </div>
+            <div className="way">
+              <span className="folio">다툰다</span>
+              <h3>변호사의 무기로 다툽니다</h3>
+              <p>청구항을 직접 대비해 특허침해·영업비밀·전직금지 분쟁에서 결론을 다툽니다.</p>
+            </div>
+          </div>
         </div>
       </section>
 

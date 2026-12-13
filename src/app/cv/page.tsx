@@ -76,7 +76,7 @@ export default async function CvPage() {
           </span>
           <h1>유연 — 변호사 · 변리사</h1>
           <p>{profile.lede}</p>
-          <p className="mono" style={{ marginTop: 16, fontSize: 12 }}>
+          <p className="mono" style={{ marginTop: 16, fontSize: "var(--text-xs)" }}>
             {profile.contact.address} · TEL {profile.contact.tel} · {profile.contact.email}
           </p>
           <div style={{ marginTop: 24 }}>

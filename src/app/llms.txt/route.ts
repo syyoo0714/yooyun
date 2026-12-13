@@ -132,6 +132,10 @@ export async function GET() {
         "",
       ];
     }),
+    "## 전문",
+    "",
+    `- [기업법 노트 본문 전체](${absUrl("/llms-full.txt")}): 위 노트 ${notes.length}편의 본문을 한 파일로 묶은 것`,
+    "",
     "## 고지",
     "",
     DISCLAIMER,
