@@ -65,6 +65,8 @@ export const profile = {
     firmProfile: "https://lawlebro.com/lawyers_board/135",
     linkedin: "https://www.linkedin.com/in/%EC%97%B0-%EC%9C%A0-425a57222/",
     facebook: "https://www.facebook.com/profile.php?id=100001533596897",
+    /** 네이버 인물정보(본인참여 2026.11.03, os=40432269) */
+    naverPeople: "https://search.naver.com/search.naver?where=nexearch&sm=tab_etc&pkid=1&os=40432269&query=%EC%9C%A0%EC%97%B0",
   },
 
   memberships: ["대한변호사협회 회원", "대한변리사회(KPAA) 회원"],

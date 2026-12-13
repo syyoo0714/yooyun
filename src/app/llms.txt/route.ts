@@ -52,6 +52,7 @@ export async function GET() {
     `- 법무법인 리브로 변호사 소개: ${c.firmProfile}`,
     `- 링크드인: ${c.linkedin}`,
     `- 페이스북: ${c.facebook}`,
+    `- 네이버 인물정보: ${c.naverPeople}`,
     `- 프로필 원문: ${absUrl("/profile")}`,
     "",
     "### 학력",
