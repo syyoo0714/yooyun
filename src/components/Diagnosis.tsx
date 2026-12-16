@@ -414,6 +414,14 @@ export default function Diagnosis({ cards }: { cards: Card[] }) {
         이 구간 판결 {R.bd.n}건 가운데 약정이 전부 또는 일부 유효로 인정된 판결은 <b>{R.bd.rate}%</b>입니다. {R.bs}
       </p>
       <Disclaimer diag="index" />
+      {/* 261216 결과 바로 아래 상담 연결 — 상담 폼이 화면 맨 끝에 있어 결과를 본 뒤 신청까지 가지 않았다(12/13 조항 입력 진단 1건, 상담 신청 0건) */}
+      <div className={s.ctaTop}>
+        <p>이 결과와 적어 주신 약정 조항을 유연 변호사가 직접 보고 연락드립니다. 다시 설명하실 필요가 없습니다.</p>
+        <div>
+          <a className="btn btn-primary" href="#consult" onClick={() => track("상담버튼|상단")}>이 결과로 상담 신청</a>
+          <a className="btn btn-ghost" href="tel:025329824" onClick={() => track("전화버튼|상단")} style={{ marginLeft: 8 }}>전화 02-532-9824</a>
+        </div>
+      </div>
       <div className={s.shareRow}>
         <button className="btn btn-ghost" onClick={() => {
           track("공유");
@@ -506,7 +514,7 @@ export default function Diagnosis({ cards }: { cards: Card[] }) {
         <a key={slug} className={s.note} href={notePath(slug)}>{title} →</a>
       ))}
 
-      <div className={s.cta}>
+      <div className={s.cta} id="consult">
         <h3>내 약정서, 변호사에게 보이기</h3>
         <p>붙여 넣으신 약정 조항과 진단 결과를 유연 변호사가 직접 보고 연락드립니다. 처음부터 다시 설명하실 필요가 없습니다.</p>
         <form action={action}>
@@ -526,6 +534,12 @@ export default function Diagnosis({ cards }: { cards: Card[] }) {
         </form>
       </div>
 
+      {!state?.ok && (
+        <div className={s.stickyBar}>
+          <a className="btn btn-primary" href="#consult" onClick={() => track("상담버튼|하단고정")}>이 결과로 상담 신청</a>
+          <a className="btn btn-ghost" href="tel:025329824" onClick={() => track("전화버튼|하단고정")}>전화</a>
+        </div>
+      )}
       <div style={{ marginTop: 24 }}><Disclaimer diag="full" /></div>
       <button className="btn btn-ghost" style={{ marginTop: 16 }} onClick={() => { track("다시진단"); history.replaceState(null, "", location.pathname); setA({}); setDeep(false); setToast(""); setClause(""); setDest(""); setI(0); setStage("quiz"); }}>다시 진단하기</button>
     </div>

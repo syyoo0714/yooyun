@@ -68,8 +68,18 @@
 .shareRow { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 14px 0 4px; }
 .more { border: 1.5px dashed var(--border); border-radius: 12px; padding: 14px 16px; margin-top: 10px; font-size: var(--text-sm); color: var(--fg-2); line-height: 1.6; }
 .more button { margin-top: 10px; }
+/* 261216 결과 바로 아래 상담 연결·모바일 하단 고정 버튼 */
+.ctaTop { background: var(--surface-warm); border-radius: 12px; padding: 14px 16px; margin: 14px 0 4px; text-align: center; }
+.ctaTop p { margin: 0 0 10px; color: var(--fg-2); font-size: var(--text-sm); line-height: 1.6; }
+.cta { scroll-margin-top: 80px; }
+.stickyBar { display: none; }
+@media (max-width: 720px) {
+  .stickyBar { display: flex; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border); }
+  .stickyBar .btn-primary, .stickyBar :global(.btn-primary) { flex: 1; text-align: center; }
+  .card { padding-bottom: 80px; }
+}
 @media print {
   :global(header), :global(footer), :global(nav) { display: none !important; }
-  .cta, .shareRow, .more, .noPrint { display: none !important; }
+  .cta, .ctaTop, .stickyBar, .shareRow, .more, .noPrint { display: none !important; }
   .card { border: 0; padding: 0; }
 }
