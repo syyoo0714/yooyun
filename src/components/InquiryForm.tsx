@@ -15,7 +15,8 @@ const CATEGORIES = [
   "약국 · 의료",
 ];
 
-export default function InquiryForm() {
+// 261216 분쟁 임박 상담 페이지(/urgent)는 지금 단계를 먼저 고르게 한다. 고른 값은 문의 내용 앞에 붙는다.
+export default function InquiryForm({ stages }: { stages?: string[] } = {}) {
   const [state, action, pending] = useActionState<InquiryState, FormData>(
     submitInquiry,
     null
@@ -43,6 +44,20 @@ export default function InquiryForm() {
         <span>연락처 (이메일 또는 전화번호) *</span>
         <input className="input" name="contact" required maxLength={120} />
       </label>
+
+      {stages && (
+        <label className="field">
+          <span>지금 단계 *</span>
+          <select className="select" name="stage" required defaultValue="">
+            <option value="">선택해 주세요</option>
+            {stages.map((x) => (
+              <option key={x} value={x}>
+                {x}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
 
       <label className="field">
         <span>문의 분야</span>

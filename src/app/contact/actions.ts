@@ -20,7 +20,10 @@ export async function submitInquiry(
   const name = String(formData.get("name") ?? "").trim();
   const contact = String(formData.get("contact") ?? "").trim();
   const category = String(formData.get("category") ?? "").trim();
-  const message = String(formData.get("message") ?? "").trim();
+  const stage = String(formData.get("stage") ?? "").trim().slice(0, 100);
+  const body = String(formData.get("message") ?? "").trim();
+  // 261216 /urgent 페이지의 「지금 단계」 선택값을 문의 내용 맨 앞에 붙인다.
+  const message = stage && body ? `[지금 단계] ${stage}\n${body}` : body;
   const diag = String(formData.get("diag") ?? "").trim().slice(0, 6000);
   const did = String(formData.get("diagnosis_id") ?? "").trim();
   const diagnosis_id = UUID.test(did) ? did : null;
