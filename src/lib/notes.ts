@@ -207,6 +207,10 @@ export function extractFaq(body: string): { q: string; a: string }[] {
     if (!m) continue;
     const ans: string[] = [];
     let k = i + 1;
+    // 「Q. (빈 줄) A.」로 적힌 글은 빈 줄을 건너뛰고 A. 줄부터 읽는다.
+    let j = k;
+    while (j < lines.length && !lines[j]) j += 1;
+    if (/^A[.:]/.test(lines[j] ?? "")) k = j;
     while (k < lines.length && lines[k] && !/^(Q[.:]|▣|━|★|✅)/.test(lines[k])) {
       ans.push(lines[k].replace(/^A[.:]\s*/, ""));
       k += 1;

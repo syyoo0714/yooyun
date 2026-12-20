@@ -1,3 +1,4 @@
+import rewritten from "@/data/notes.rewritten.json";
 import type { Metadata } from "next";
 import { SITE, absUrl, notePath } from "@/lib/site";
 import { profile, expertiseTags } from "@/data/profile";
@@ -257,7 +258,7 @@ export function blogPostingLd(n: NoteMeta, wordCount?: number) {
     description: n.dek || n.summary[0],
     abstract: n.summary.join(" "),
     datePublished: n.publishedAt,
-    dateModified: n.publishedAt,
+    dateModified: (rewritten as Record<string, string>)[n.slug] ?? n.publishedAt,
     inLanguage: "ko-KR",
     keywords: n.tags.join(", "),
     articleSection: n.seriesLabel,

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { absUrl, notePath } from "@/lib/site";
 import { getNotes } from "@/lib/notes";
+import rewritten from "@/data/notes.rewritten.json";
 
 /** 정적 페이지 + 기업법 노트 전편. 네이버 서치어드바이저 · 구글 서치콘솔에 이 주소를 제출한다. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -33,7 +34,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...notes.map((n) => ({
       url: absUrl(notePath(n.slug)),
-      lastModified: n.publishedAt ? new Date(n.publishedAt) : now,
+      lastModified: n.publishedAt
+        ? new Date((rewritten as Record<string, string>)[n.slug] ?? n.publishedAt)
+        : now,
       changeFrequency: "yearly" as const,
       priority: 0.6,
     })),
