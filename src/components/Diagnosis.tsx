@@ -420,6 +420,7 @@ export default function Diagnosis({ cards }: { cards: Card[] }) {
         <div>
           <a className="btn btn-primary" href="#consult" onClick={() => track("상담버튼|상단")}>이 결과로 상담 신청</a>
           <a className="btn btn-ghost" href="tel:025329824" onClick={() => track("전화버튼|상단")} style={{ marginLeft: 8 }}>전화 02-532-9824</a>
+          <a className="btn btn-ghost" href="https://pf.kakao.com/_Vkdvn/chat" target="_blank" rel="noopener" onClick={() => track("카톡버튼|상단")} style={{ marginLeft: 8 }}>카카오톡 상담</a>
         </div>
       </div>
       <div className={s.shareRow}>
@@ -538,6 +539,7 @@ export default function Diagnosis({ cards }: { cards: Card[] }) {
         <div className={s.stickyBar}>
           <a className="btn btn-primary" href="#consult" onClick={() => track("상담버튼|하단고정")}>이 결과로 상담 신청</a>
           <a className="btn btn-ghost" href="tel:025329824" onClick={() => track("전화버튼|하단고정")}>전화</a>
+          <a className="btn btn-ghost" href="https://pf.kakao.com/_Vkdvn/chat" target="_blank" rel="noopener" onClick={() => track("카톡버튼|하단고정")}>카톡</a>
         </div>
       )}
       <div style={{ marginTop: 24 }}><Disclaimer diag="full" /></div>
