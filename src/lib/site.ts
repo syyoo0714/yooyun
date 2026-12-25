@@ -10,7 +10,7 @@ export const NAV = [
 ] as const;
 
 /** 상단 메뉴 오른쪽 끝 강조 버튼. */
-export const NAV_CTA = { href: "/diagnosis", label: "전직금지 무료진단" } as const;
+export const NAV_CTA = { href: "/diagnosis", label: "경업금지 무료진단" } as const;
 
 /** 하단 메뉴 — 상단에서 뺀 CV·FAQ와 진단까지 모두 싣는다. */
 export const FOOTER_NAV = [

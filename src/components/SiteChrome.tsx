@@ -21,7 +21,7 @@ export default function SiteChrome({ children }: { children: React.ReactNode }) 
       <main id="main" style={{ flex: 1 }}>{children}</main>
       <Footer />
       <BackToTop />
-      <MobileCta />
+      <MobileCta urgent={!!pathname?.startsWith("/urgent")} />
     </>
   );
 }

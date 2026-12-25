@@ -103,6 +103,30 @@ export default async function NotePage({ params }: Params) {
             })}
           </div>
 
+          {/* 261225 경업금지·전직금지 글은 자가진단으로, 경고장·가처분 글은 바로 상담 화면으로 잇는다. */}
+          {(() => {
+            const hay = `${note.title} ${note.tags.join(" ")}`;
+            const noncompete = /경업금지|전직금지|경업 금지|전직 금지/.test(hay);
+            const dispute = /경고장|가처분|내용증명|권리범위확인심판/.test(hay);
+            if (!noncompete && !dispute) return null;
+            return (
+              <div style={{ marginTop: 32, padding: "16px 18px", background: "var(--surface-warm)", borderRadius: 12 }}>
+                {noncompete && (
+                  <p style={{ margin: "0 0 8px" }}>
+                    서명한 경업금지 약정이 법원에서 어떻게 판단될지 궁금하시다면{" "}
+                    <Link href="/diagnosis" className="more">경업금지 무료 자가진단 →</Link>
+                  </p>
+                )}
+                {dispute && (
+                  <p style={{ margin: 0 }}>
+                    가처분 신청서·내용증명·경고장을 이미 받으셨다면{" "}
+                    <Link href="/urgent" className="more">바로 상담 신청 →</Link>
+                  </p>
+                )}
+              </div>
+            );
+          })()}
+
           {note.tags.length > 0 && (
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 40 }}>
               {note.tags.map((t) => (
