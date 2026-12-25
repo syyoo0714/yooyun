@@ -208,7 +208,7 @@ function label(q: Q, v: Val | Val[] | undefined): string {
 }
 
 export default function Diagnosis({ cards }: { cards: Card[] }) {
-  const [stage, setStage] = useState<"intro" | "quiz" | "gate" | "text" | "result">("intro");
+  const [stage, setStage] = useState<"quiz" | "gate" | "text" | "result">("quiz");
   const [a, setA] = useState<Ans>({});
   const [i, setI] = useState(0);
   const [deep, setDeep] = useState(false);
@@ -232,7 +232,7 @@ export default function Diagnosis({ cards }: { cards: Card[] }) {
     } else setI(i + 1);
     window.scrollTo(0, 0);
   };
-  const prev = () => { if (i > 0) setI(i - 1); else setStage("intro"); };
+  const prev = () => { if (i > 0) setI(i - 1); };
   const goDeep = () => { track("추가시작"); setDeep(true); setI(coreLen); setStage("quiz"); window.scrollTo(0, 0); };
 
   useEffect(() => {
@@ -277,6 +277,8 @@ export default function Diagnosis({ cards }: { cards: Card[] }) {
   }, [stage, deep]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const choose = (v: Val) => {
+    // 261225 첫 화면을 1번 문항으로 바꿨다 — 「시작」은 첫 답을 고른 때로 기록한다.
+    if (i === 0 && !deep && !(q.k in a)) track("시작");
     if (!(q.k in a)) track(`문항|${q.k}|${label(q, v)}`);
     if (!q.multi) { setA({ ...a, [q.k]: v }); setTimeout(next, 120); return; }
     const cur = (Array.isArray(a[q.k]) ? a[q.k] : []) as Val[];
@@ -331,23 +333,17 @@ export default function Diagnosis({ cards }: { cards: Card[] }) {
     try { localStorage.setItem("dx_last", JSON.stringify({ t: Date.now(), s: res.summary, id: did })); } catch { /* 저장 불가 */ }
   }, [res, did]);
 
-  if (stage === "intro")
+  if (stage === "quiz") {
+    const first = i === 0 && !deep;
     return (
-      <div className={s.intro}>
+      <>
+      {first && (
         <div className={s.trust}>
           <div><b>1,124건</b><span>분석 판결</span></div>
           <div><b>{N_CORE}문항</b><span>약 2분 · 더 정확히 {N_EXTRA}문항</span></div>
           <div><b>무료</b><span>가입 없이 바로 결과</span></div>
         </div>
-        <button className="btn btn-primary" onClick={() => { track("시작"); setStage("quiz"); setI(0); }}>내 약정 점수 확인하기</button>
-        <Disclaimer diag="short" />
-        <p className={s.who}>유연 변호사·변리사가 전직금지·경업금지 판결을 직접 분류해 진단 기준을 만들었습니다.</p>
-        <p className={s.fine}>입력하신 진단 내용은 진단 기준 개선과 통계 분석에 쓰이며, 1년 뒤에는 개인을 알아볼 수 없는 통계로만 남기고 원본은 삭제합니다.</p>
-      </div>
-    );
-
-  if (stage === "quiz")
-    return (
+      )}
       <div className={s.card}>
         <div className={s.bar}><i style={{ width: `${(i / qs.length) * 100}%` }} /></div>
         <div className={s.qn}>질문 {i + 1} / {qs.length}{q.multi ? " · 여러 개 선택" : ""}</div>
@@ -360,11 +356,20 @@ export default function Diagnosis({ cards }: { cards: Card[] }) {
           </button>
         ))}
         <div className={s.nav}>
-          <button className={s.back} onClick={prev}>← 이전 질문</button>
+          {i > 0 ? <button className={s.back} onClick={prev}>← 이전 질문</button> : <span />}
           {q.multi && <button className="btn btn-primary" disabled={!((a[q.k] as Val[] | undefined)?.length)} onClick={next}>다음</button>}
         </div>
       </div>
+      {first && (
+        <div className={s.intro}>
+          <Disclaimer diag="short" />
+          <p className={s.who}>유연 변호사·변리사가 전직금지·경업금지 판결을 직접 분류해 진단 기준을 만들었습니다.</p>
+          <p className={s.fine}>입력하신 진단 내용은 진단 기준 개선과 통계 분석에 쓰이며, 1년 뒤에는 개인을 알아볼 수 없는 통계로만 남기고 원본은 삭제합니다.</p>
+        </div>
+      )}
+      </>
     );
+  }
 
   if (stage === "gate")
     return (

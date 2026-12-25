@@ -83,6 +83,7 @@ export default function UrgentPage() {
         <div className="container">
           <div className={s.ctaTop}>
             <a className="btn btn-accent" href="tel:025329824">전화 상담 02-532-9824</a>
+            <a className="btn btn-ghost" href="https://pf.kakao.com/_Vkdvn/chat" target="_blank" rel="noopener">카카오톡 상담</a>
             <a className="btn btn-ghost" href="#form">온라인 상담 신청</a>
           </div>
 
