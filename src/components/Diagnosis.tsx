@@ -245,7 +245,13 @@ export default function Diagnosis({ cards }: { cards: Card[] }) {
   }, []);
   // 261120 진입 기록 — 화면 스크립트가 실제로 돈 브라우저만 남는다(링크 미리보기 봇은 빠진다).
   useEffect(() => { src(); track("진입"); }, []);
-  useEffect(() => { if (state?.ok) track("상담신청"); }, [state]);
+  useEffect(() => {
+    if (state?.ok) {
+      track("상담신청");
+      // 261225 Google Ads 전환: 상담 신청
+      (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.("event", "conversion", { send_to: "AW-16639603063/43xgCPHdldQdEPfisP49" });
+    }
+  }, [state]);
   // 261210 결과 기록 — 지수·구간·답(전 문항 고정 순서의 보기 번호, 복수는 +, 미응답 -). 직접 적는 칸(조항 원문·이직처)은 남기지 않는다.
   useEffect(() => {
     if (stage !== "result") return;

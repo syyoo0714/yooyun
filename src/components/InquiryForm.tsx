@@ -30,6 +30,12 @@ export default function InquiryForm({ stages }: { stages?: string[] } = {}) {
       if (o && Date.now() - o.t < 30 * 86400000) { setDiag(o.s); setDid(o.id || ""); }
     } catch { /* 저장 불가 */ }
   }, []);
+  // 261225 Google Ads 전환: 상담 신청(접수 성공 때 1회). 진단 완료·전화 클릭과 별개 전환이다.
+  useEffect(() => {
+    if (state?.ok) {
+      (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag?.("event", "conversion", { send_to: "AW-16639603063/43xgCPHdldQdEPfisP49" });
+    }
+  }, [state]);
 
   return (
     <form action={action}>
