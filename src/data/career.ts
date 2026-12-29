@@ -28,6 +28,10 @@ export const education: TimelineItem[] = [
 
 export const credentials: TimelineItem[] = [
   {
+    period: "2026",
+    title: "대한변호사협회 등록 지식재산권법 전문변호사",
+  },
+  {
     period: "2020",
     title: "제9회 변호사시험 합격",
     note: "대한변호사협회 회원",
