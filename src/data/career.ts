@@ -37,7 +37,7 @@ export const credentials: TimelineItem[] = [
     note: "대한변호사협회 회원",
   },
   {
-    period: "2010",
+    period: "2009",
     title: "제46회 변리사시험 합격",
     note: "대한변리사회(KPAA) 회원",
   },
